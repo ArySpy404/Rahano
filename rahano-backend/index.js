@@ -1203,6 +1203,171 @@ app.get("/api/notifications", async (req, res) => {
   }
 });
 
+app.get("/api/privacy-data", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const privacy = user.privacy;
+
+    return res.status(200).json({
+      privacy,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.get("/api/privacy-data", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const privacy = user.privacy;
+
+    return res.status(200).json({
+      privacy,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.get("/api/privacy-data/export", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const accountData = {
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      twoFactorEnabled: user.twoFactorEnabled,
+      status: user.status,
+      lastLogin: user.lastLogin,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+
+    const profileData = {
+      profileImg: user.profileImage,
+      bio: user.bio,
+    };
+
+    const privacyData = user.privacy;
+
+    const learningData = {
+      field: Onboarding.field,
+      level: Onboarding.level,
+      learningTime: Onboarding.learningTime,
+      learningModel: Onboarding.learningModel,
+    };
+
+    const roadmapData = Roadmap;
+
+    const notificationsData = await Notification.find({
+      user: req.session.userId,
+    });
+
+    const exportData = {
+      exportInfo: {
+        platform: "Rahano",
+        exportedAt: new Date(),
+        formatVersion: 1,
+      },
+      account: accountData,
+      profile: profileData,
+      privacy: privacyData,
+      learning: learningData,
+      roadmap: roadmapData,
+      notifications: notificationsData,
+    };
+
+    const fileName = `rahano-data-${Date.now()}.json`;
+
+    res.setHeader("Content-Type", "application/json");
+
+    res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+
+    return res.status(200).send(JSON.stringify(exportData, null, 2));
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.delete("/api/privacy-data/history", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const roadmap = await Roadmap.findOne({
+      user: req.sessions.userId,
+    });
+    await Roadmap.deleteOne({
+      user: req.session.userId,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
 app.use(profileUploadError);
 
 app.listen(3001, () => {

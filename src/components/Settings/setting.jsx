@@ -9,6 +9,7 @@ import PrivacySecurity from "./privacy-security";
 import Notifications from "./Notifications";
 import LearningPreferences from "./Learning-preferences";
 import LearningTarget from "./Learning-Target";
+import PrivacyData from "./privacy-data";
 
 export default function Settings() {
   const [activeSection, setActiveSection] = useState("account");
@@ -19,6 +20,7 @@ export default function Settings() {
     notifications: <Notifications />,
     learning: <LearningPreferences />,
     goals: <LearningTarget />,
+    privacy: <PrivacyData />,
   };
 
   return (

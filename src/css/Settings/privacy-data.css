@@ -1,0 +1,282 @@
+.privacy-data {
+  width: 100%;
+  color: #171b2d;
+  font-family: "Vazirmatn", sans-serif;
+  direction: rtl;
+}
+
+.privacy-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+}
+
+.privacy-header-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  color: #5b35f5;
+  background: #eeeaff;
+}
+
+.privacy-header h2 {
+  font-size: 21px;
+  font-weight: 800;
+  margin: 0 0 7px;
+}
+
+.privacy-header p {
+  color: #5f6473;
+  font-size: 13px;
+  margin: 0;
+}
+
+.privacy-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.privacy-card {
+  width: 100%;
+  padding: 23px 25px;
+  background: #fff;
+  border: 1px solid #e8e8ef;
+  border-radius: 16px;
+  transition: border-color 0.2s ease;
+}
+
+.privacy-card:hover {
+  border-color: #d7cdfd;
+}
+
+.privacy-card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.privacy-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.privacy-card-heading h3 {
+  font-size: 16px;
+  font-weight: 750;
+  margin: 0;
+  color: #171b2d;
+}
+
+.privacy-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.privacy-icon.purple {
+  color: #5b35f5;
+  background: #f0edff;
+}
+
+.privacy-icon.red {
+  color: #e5485d;
+  background: #fff0f2;
+}
+
+.privacy-card-content > p {
+  font-size: 13px;
+  line-height: 2;
+  color: #5f6473;
+  margin: 0 0 17px;
+}
+
+.privacy-button {
+  min-height: 42px;
+  padding: 0 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+  background: transparent;
+}
+
+.privacy-button.primary {
+  color: #5b35f5;
+  border: 1px solid #5b35f5;
+}
+
+.privacy-button.primary:hover:not(:disabled) {
+  color: #fff;
+  background: #5b35f5;
+}
+
+.privacy-button.danger {
+  color: #e5485d;
+  border: 1px solid #e5485d;
+}
+
+.privacy-button.danger:hover:not(:disabled) {
+  color: #fff;
+  background: #e5485d;
+}
+
+.privacy-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.delete-card {
+  border-color: #f3d9de;
+}
+
+.delete-card:hover {
+  border-color: #e9aab5;
+}
+
+.privacy-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(23, 27, 45, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.privacy-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  direction: rtl;
+  font-family: "Vazirmatn", sans-serif;
+  animation: privacyModalIn 0.2s ease;
+}
+
+@keyframes privacyModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.privacy-modal-close {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9px;
+  background: #f3f3f7;
+  color: #5f6473;
+  cursor: pointer;
+}
+
+.privacy-modal-icon {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5b35f5;
+  background: #eeeaff;
+  border-radius: 15px;
+}
+
+.privacy-modal h3 {
+  font-size: 17px;
+  font-weight: 750;
+  margin: 0 0 12px;
+}
+
+.privacy-modal > p {
+  color: #5f6473;
+  font-size: 13px;
+  line-height: 2;
+  margin: 0;
+}
+
+.privacy-modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.privacy-modal-actions button {
+  flex: 1;
+  min-height: 43px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.privacy-modal-cancel {
+  color: #5f6473;
+  background: #f1f1f5;
+  border: none;
+}
+
+.privacy-modal-confirm {
+  color: #fff;
+  background: #e5485d;
+  border: none;
+}
+
+.privacy-modal-confirm:hover {
+  background: #d52d45;
+}
+
+@media (max-width: 768px) {
+  .privacy-card {
+    padding: 19px;
+  }
+
+  .privacy-header h2 {
+    font-size: 18px;
+  }
+
+  .privacy-card-heading h3 {
+    font-size: 15px;
+  }
+
+  .privacy-card-content > p {
+    font-size: 12px;
+  }
+
+  .privacy-modal {
+    padding: 25px 20px;
+  }
+}

@@ -88,6 +88,25 @@ const UserSchema = new mongoose.Schema(
         default: "normal",
       },
     },
+
+    privacy: {
+      showActivity: {
+        type: Boolean,
+        default: false,
+      },
+      allowMessages: {
+        type: Boolean,
+        default: false,
+      },
+      dataCollection: {
+        type: Boolean,
+        default: true,
+      },
+      personalizedContent: {
+        type: Boolean,
+        default: true,
+      },
+    },
   },
   {
     timestamps: true,

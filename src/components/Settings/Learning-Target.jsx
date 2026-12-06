@@ -16,8 +16,6 @@ import {
 
 import { useEffect, useMemo, useState } from "react";
 
-import "../../css/Settings/Appearance.css"
-
 import {
   DisplayValueCategory,
   DisplayValueLevel,
@@ -25,6 +23,8 @@ import {
   DisplayValueField,
   DisplayValueLearningTime,
 } from "../Dashboard/DisplayValue";
+
+import "../../css/Settings/Learning-Target.css";
 
 export default function Goals() {
   const [onboarding, setOnboarding] = useState(null);
@@ -105,21 +105,17 @@ export default function Goals() {
   }, []);
 
   const statistics = useMemo(() => {
-    const exercises = phases.flatMap(
-      (phase) => phase.exercises || [],
-    );
+    const exercises = phases.flatMap((phase) => phase.exercises || []);
 
     const completedExercises = exercises.filter(
       (exercise) =>
-        typeof exercise === "object" &&
-        exercise !== null &&
-        exercise.completed,
+        typeof exercise === "object" && exercise !== null && exercise.completed,
     ).length;
 
     const totalExercises = exercises.length;
 
-    const completedPhases = phases.filter(
-      (phase) => isPhaseCompleted(phase),
+    const completedPhases = phases.filter((phase) =>
+      isPhaseCompleted(phase),
     ).length;
 
     return {
@@ -146,9 +142,7 @@ export default function Goals() {
       current.map((phase) => ({
         ...phase,
         exercises: (phase.exercises || []).map((exercise) =>
-          exercise._id === exerciseId
-            ? { ...exercise, completed }
-            : exercise,
+          exercise._id === exerciseId ? { ...exercise, completed } : exercise,
         ),
       })),
     );
@@ -206,8 +200,7 @@ export default function Goals() {
 
   const goalTitle = onboarding.field
     ? DisplayValueField?.[onboarding.field] || onboarding.field
-    : DisplayValueCategory?.[onboarding.category] ||
-      onboarding.category;
+    : DisplayValueCategory?.[onboarding.category] || onboarding.category;
 
   return (
     <main className="goals-page">
@@ -313,16 +306,16 @@ export default function Goals() {
           {phases.map((phase, index) => {
             const exercises = phase.exercises || [];
 
-const isCompleted =
-  exercises.length > 0 &&
-  exercises.every(
-    (exercise) =>
-      typeof exercise === "object" && exercise.completed,
-  );
+            const isCompleted =
+              exercises.length > 0 &&
+              exercises.every(
+                (exercise) =>
+                  typeof exercise === "object" && exercise.completed,
+              );
 
-const isCurrent = index === currentPhaseIndex && !isCompleted;
+            const isCurrent = index === currentPhaseIndex && !isCompleted;
 
-const isLocked = index > currentPhaseIndex;
+            const isLocked = index > currentPhaseIndex;
 
             const isExpanded = expandedPhase === phase._id;
 
