@@ -1,0 +1,132 @@
+.settings {
+  --settings-page-bg: var(--background);
+  --settings-surface: #ffffff;
+  --settings-border: var(--border);
+  --settings-text: var(--text);
+  --settings-muted: var(--secondary);
+
+  --settings-primary-soft: rgba(91, 53, 245, 0.08);
+  --settings-primary-ring: rgba(91, 53, 245, 0.14);
+  --settings-success-bg: rgba(142, 201, 119, 0.2);
+  --settings-success-text: #3d7a27;
+  --settings-danger: #e5484d;
+  --settings-danger-bg: #fdecec;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 260px 1fr; 
+  min-height: 100vh;
+  background: var(--settings-page-bg);
+  direction: rtl;
+}
+
+.settings-container {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  align-items: start;
+  gap: 24px;
+  padding: 150px 32px 40px;
+  min-width: 0;
+}
+
+.settings-sidebar {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(91, 53, 245, 0.06);
+}
+
+.settings-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--settings-muted);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.settings-menu-item:hover {
+  background: var(--settings-primary-soft);
+  color: var(--settings-text);
+}
+
+.settings-menu-item.active {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.settings-menu-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- کارت محتوا ---------- */
+.settings-content {
+  grid-column: 1; /* ستون اول = سمت راست */
+  grid-row: 1;
+  min-width: 0;
+  min-height: 480px;
+  padding: 32px;
+  background: var(--settings-surface);
+  border: 1px solid var(--settings-border);
+  border-radius: 24px;
+  box-shadow: 0 4px 20px rgba(91, 53, 245, 0.06);
+  color: var(--settings-text);
+}
+
+/* ---------- ریسپانسیو ---------- */
+@media (max-width: 900px) {
+  .settings {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-container {
+    grid-template-columns: 1fr;
+    padding: 90px 16px 24px;
+  }
+
+  .settings-sidebar,
+  .settings-content {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .settings-sidebar {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 10px;
+  }
+
+  .settings-menu-item {
+    width: auto;
+    white-space: nowrap;
+    padding: 12px 16px;
+  }
+
+  .settings-content {
+    padding: 20px;
+    border-radius: 20px;
+  }
+}

@@ -21,7 +21,9 @@ app.use(
   }),
 );
 const User = require("./src/models/User");
+const Notification = require("./src/models/Notification");
 const session = require("express-session");
+const { Session } = require("inspector");
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
@@ -214,33 +216,155 @@ app.post("/api/login", async (req, res) => {
 
 app.get("/api/me", async (req, res) => {
   try {
-    if (req.session.userId) {
-      const findUserId = await User.findById(req.session.userId);
-
-      if (findUserId) {
-        return res.json({
-          name: findUserId.name,
-          email: findUserId.email,
-          profileImg: findUserId.profileImage,
-          lastLogin: findUserId.lastLogin,
-          status: findUserId.status,
-        });
-      } else {
-        return res.status(401).json({
-          error: "User Not Found",
-        });
-      }
-    } else {
+    if (!req.session.userId) {
       return res.status(401).json({
         error: "User Not Found",
       });
     }
+
+    const findUserId = await User.findById(req.session.userId);
+
+    if (!findUserId) {
+      return res.status(401).json({
+        error: "User Not Found",
+      });
+    }
+    console.log("Created At:", findUserId.createdAt);
+    console.log("Created At Type:", typeof findUserId.createdAt);
+
+    return res.json({
+      name: findUserId.name,
+      email: findUserId.email,
+      profileImage: findUserId.profileImage,
+      bio: findUserId.bio,
+      createdAt: findUserId.createdAt,
+      lastLogin: findUserId.lastLogin,
+      status: findUserId.status,
+
+      security: {
+        password: Boolean(findUserId.password),
+        email: findUserId.emailVerified,
+        twoFactor: findUserId.twoFactorEnabled,
+      },
+    });
   } catch (err) {
     console.error(err);
+
     return res.status(500).json({
       error: "Internal server error",
     });
   }
+});
+
+app.patch("/api/me", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const { name, bio } = req.body;
+
+    if (name === undefined && bio === undefined) {
+      return res.status(400).json({
+        error: "At least one field is required",
+      });
+    }
+
+    const updateData = {};
+
+    if (name !== undefined) {
+      if (typeof name !== "string") {
+        return res.status(400).json({
+          error: "Name must be a string",
+        });
+      }
+
+      const trimmedName = name.trim();
+
+      if (trimmedName.length < 2 || trimmedName.length > 50) {
+        return res.status(400).json({
+          error: "Name must be between 2 and 50 characters",
+        });
+      }
+
+      updateData.name = trimmedName;
+    }
+
+    if (bio !== undefined) {
+      if (typeof bio !== "string") {
+        return res.status(400).json({
+          error: "Bio must be a string",
+        });
+      }
+
+      const trimmedBio = bio.trim();
+
+      if (trimmedBio.length > 300) {
+        return res.status(400).json({
+          error: "Bio cannot exceed 300 characters",
+        });
+      }
+
+      updateData.bio = trimmedBio;
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      req.session.userId,
+      { $set: updateData },
+      {
+        new: true,
+        runValidators: true,
+      },
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    return res.status(200).json({
+      message: "Profile updated successfully",
+      user: {
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+        bio: updatedUser.bio,
+        profileImage: updatedUser.profileImage,
+        createdAt: updatedUser.createdAt,
+      },
+    });
+  } catch (err) {
+    console.error("Update Profile Error:", err);
+
+    if (err.name === "ValidationError") {
+      return res.status(400).json({
+        error: "Validation failed",
+      });
+    }
+
+    return res.status(500).json({
+      error: "Internal server error",
+    });
+  }
+});
+
+app.post("/api/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return res.status(500).json({
+        error: "Internal server error",
+      });
+    }
+
+    res.clearCookie("connect.sid");
+
+    return res.json({
+      logout: "successful logout",
+    });
+  });
 });
 
 app.post("/api/logout", (req, res) => {
@@ -862,6 +986,222 @@ app.post(
     }
   },
 );
+
+app.get("/api/sessions", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const sessionsCollection = mongoose.connection.collection("sessions");
+
+    const sessions = await sessionsCollection
+      .find({
+        "session.userId": req.session.userId,
+        expires: { $gt: new Date() },
+      })
+      .toArray();
+
+    const formattedSessions = sessions.map((session) => ({
+      _id: session._id,
+      createdAt: session.session.cookie?.expires,
+      isCurrent: session._id === req.sessionID,
+    }));
+
+    return res.json({
+      sessions: formattedSessions,
+      total: formattedSessions.length,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.delete("/api/sessions/:id", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const sessionId = req.params.id;
+
+    if (req.sessionID === sessionId) {
+      return res.status(403).json({
+        error: "Cannot delete current session",
+        message: "امکان حذف نشست فعلی وجود ندارد",
+      });
+    }
+
+    const sessions = mongoose.connection.collection("sessions");
+
+    const targetSession = await sessions.findOne({
+      _id: sessionId,
+    });
+
+    if (!targetSession) {
+      return res.status(404).json({
+        error: "Session not found",
+      });
+    }
+
+    const sessionData = JSON.parse(targetSession.session);
+
+    if (String(sessionData.userId) !== String(req.session.userId)) {
+      return res.status(403).json({
+        error: "Forbidden",
+      });
+    }
+
+    await sessions.deleteOne({
+      _id: sessionId,
+    });
+
+    return res.status(200).json({
+      message: "Session deleted succssfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.delete("/api/sessions", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const userId = String(req.session.userId);
+    const sessions = mongoose.connection.collection("sessions");
+
+    const allSessions = await session.find({}).toArray();
+
+    const userSessions = allSessions.filter((session) => {
+      try {
+        const data = JSON.parse(session.session);
+        return String(data.userId) === userId;
+      } catch {
+        return false;
+      }
+    });
+
+    await sessions.deleteMany({
+      _id: {
+        $in: userSessions.map((session) => session._id),
+      },
+    });
+
+    res.clearCookie("connect.sid");
+
+    return res.status(200).json({
+      message: "All sessions seleted succesfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.put("/api/change-password", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const { currentPassword, newPassword, repeatPassword } = req.body;
+
+    if (!currentPassword || !newPassword || !repeatPassword) {
+      return res.status(400).json({
+        error: "All fields are required",
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        error: "Password must be at least 8 characters",
+      });
+    }
+    if (newPassword !== repeatPassword) {
+      return res.status(400).json({
+        error: "Passwords do not match",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({
+        error: "Current password is incorrect",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    user.password = hashedPassword;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Password changed successfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.get("/api/notifications", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const notifications = await Notification.find({
+      userId: req.session.userId,
+    })
+      .sort({ createdAt: -1 })
+      .limit(50);
+
+    return res.status(200).json({
+      notifications,
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
 
 app.use(profileUploadError);
 

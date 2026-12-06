@@ -6,7 +6,7 @@ import {
   Route01FreeIcons,
 } from "@hugeicons/core-free-icons";
 
-import DefaultBanner from "../../svg/Profile/rahano-profile-banner.svg";
+import DefaultBanner from "../../svg/rahano-default-avatar.svg";
 
 const API_URL = "http://localhost:3001";
 
@@ -15,16 +15,18 @@ export default function ProfileBanner({ user, onUserUpdate }) {
 
   const [uploadedImg, setUploadedImg] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
-  const [savedImg, setSavedImg] = useState(user?.profileImg || null);
+
+  const [savedImg, setSavedImg] = useState(
+    user?.profileImg || user?.profileImage || null,
+  );
+
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
 
-  // هماهنگ کردن عکس با اطلاعات جدید کاربر
   useEffect(() => {
-    setSavedImg(user?.profileImg || null);
-  }, [user?.profileImg]);
+    setSavedImg(user?.profileImg || user?.profileImage || null);
+  }, [user?.profileImg, user?.profileImage]);
 
-  // ساخت و پاک‌سازی آدرس پیش‌نمایش عکس
   useEffect(() => {
     if (!uploadedImg) {
       setPreviewUrl(null);
@@ -39,7 +41,6 @@ export default function ProfileBanner({ user, onUserUpdate }) {
     };
   }, [uploadedImg]);
 
-  // انتخاب عکس پروفایل
   const handleProflieImg = (event) => {
     const file = event.target.files?.[0];
 
@@ -65,13 +66,11 @@ export default function ProfileBanner({ user, onUserUpdate }) {
     event.target.value = "";
   };
 
-  // لغو تغییر عکس
   const handleCancelUpload = () => {
     setUploadedImg(null);
     setError("");
   };
 
-  // آپلود عکس پروفایل
   const handleUpload = async () => {
     if (!uploadedImg || isUploading) return;
 
@@ -98,21 +97,23 @@ export default function ProfileBanner({ user, onUserUpdate }) {
               ? "فرمت عکس معتبر نیست."
               : data.error === "Unauthorized"
                 ? "برای انجام این کار باید وارد حساب کاربری شوی."
-                : "آپلود عکس با خطا مواجه شد.",
+                : data.error || "آپلود عکس با خطا مواجه شد.",
         );
       }
 
-      if (!data.profileImg) {
+      const imagePath = data.profileImg || data.profileImage;
+
+      if (!imagePath) {
         throw new Error("آدرس عکس از سرور دریافت نشد.");
       }
 
-      setSavedImg(data.profileImg);
+      setSavedImg(imagePath);
       setUploadedImg(null);
 
-      // به‌روزرسانی اطلاعات کاربر در کامپوننت والد
       onUserUpdate?.({
         ...user,
-        profileImg: data.profileImg,
+        profileImg: imagePath,
+        profileImage: imagePath,
       });
     } catch (err) {
       console.error("Profile image upload error:", err);
@@ -122,7 +123,11 @@ export default function ProfileBanner({ user, onUserUpdate }) {
     }
   };
 
-  const profileImageUrl = savedImg ? `${API_URL}${savedImg}` : DefaultBanner;
+  const profileImageUrl = savedImg
+    ? savedImg.startsWith("http")
+      ? savedImg
+      : `${API_URL}${savedImg.startsWith("/") ? "" : "/"}${savedImg}`
+    : DefaultBanner;
 
   return (
     <section className="profile-banner">

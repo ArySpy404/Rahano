@@ -10,6 +10,7 @@ import About from "./General/About";
 import PageTransition from "./PageTransition";
 import Profile from "./Profile/profile";
 import MyRoadmap from "./My-Roadmap/My-Roadmap";
+import Settings from "./Settings/setting";
 
 export default function AnimatedRoutes() {
   const location = useLocation();
@@ -86,6 +87,14 @@ export default function AnimatedRoutes() {
           element={
             <PageTransition>
               <MyRoadmap />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <PageTransition>
+              <Settings />
             </PageTransition>
           }
         />
