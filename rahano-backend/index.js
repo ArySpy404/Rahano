@@ -1412,6 +1412,8 @@ app.delete("/api/privacy-data/account", async (req, res) => {
       });
     });
 
+    res.clearCookie("connect.sid");
+
     return res.status(200).json({
       message: "Account Deleted Successfully",
     });

@@ -15,14 +15,17 @@ export default function Profile() {
           method: "GET",
           credentials: "include",
         });
+
         if (userData.ok) {
           const result = await userData.json();
           setUser(result);
         } else {
+          setUser(null);
           console.log(userData.status);
         }
       } catch (err) {
         console.error(err);
+        setUser(null);
       }
     }
 

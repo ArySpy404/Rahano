@@ -11,6 +11,7 @@ import PageTransition from "./PageTransition";
 import Profile from "./Profile/profile";
 import MyRoadmap from "./My-Roadmap/My-Roadmap";
 import Settings from "./Settings/setting";
+import ProtectedRoute from "./ProtectedRouter";
 
 export default function AnimatedRoutes() {
   const location = useLocation();
@@ -74,14 +75,16 @@ export default function AnimatedRoutes() {
             </PageTransition>
           }
         />
-        <Route
-          path="/profile"
-          element={
-            <PageTransition>
-              <Profile />
-            </PageTransition>
-          }
-        />
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/profile"
+            element={
+              <PageTransition>
+                <Profile />
+              </PageTransition>
+            }
+          />
+        </Route>
         <Route
           path="/roadmap"
           element={

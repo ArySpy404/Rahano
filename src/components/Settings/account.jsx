@@ -12,7 +12,7 @@ import {
 
 import DefaultBanner from "../../svg/rahano-default-avatar.svg";
 
-import "../../css/Settings/account-settings.css"
+import "../../css/Settings/account-settings.css";
 
 const API_URL = "http://localhost:3001";
 
@@ -79,11 +79,18 @@ export default function Account({ user, onUserUpdate }) {
           profileImage,
         });
       } catch (err) {
-        console.error("Get user error:", err);
-
         if (isMounted) {
-          setError(err.message || "خطا در دریافت اطلاعات حساب.");
+          setAccountUser(null);
+          setSavedImg(null);
+          setFormData({
+            name: "",
+            email: "",
+            bio: "",
+          });
+          onUserUpdate?.(null);
         }
+
+        setError(err.message || "خطا در دریافت اطلاعات حساب");
       } finally {
         if (isMounted) {
           setIsLoading(false);
