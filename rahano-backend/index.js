@@ -1354,16 +1354,26 @@ app.delete("/api/privacy-data/history", async (req, res) => {
     }
 
     const roadmap = await Roadmap.findOne({
-      user: req.sessions.userId,
+      user: req.session.userId,
     });
+
+    if (!roadmap) {
+      return res.status(200).json({
+        message: "History Deleted Successfully",
+      });
+    }
     await Roadmap.deleteOne({
       user: req.session.userId,
+    });
+
+    return res.status(200).json({
+      error: "History Deleted Successfully",
     });
   } catch (err) {
     console.error(err);
 
     return res.status(500).json({
-      error: "Internal Server Error",
+      message: "Internal Server Error",
     });
   }
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../../css/Settings/privacy-data.css";
 import {
   ShieldCheck,
@@ -10,12 +10,77 @@ import {
   LockKeyhole,
 } from "lucide-react";
 
-function PrivacyData({
+export default function PrivacyData({
   onRequestData,
   onClearLearningHistory,
   onDeleteAccount,
 }) {
   const [confirmAction, setConfirmAction] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [privacyData, setPrivacyData] = useState(null);
+  useEffect(() => {
+    async function fetchPrivacyData() {
+      try {
+        const response = await fetch("http://localhost:3001/api/privacy-data", {
+          method: "GET",
+          credentials: "include",
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          setPrivacyData(result);
+        } else {
+          console.log(response.status);
+          setError("دریافت اطلاعات ناموفق بود!");
+        }
+      } catch (err) {
+        console.error(err);
+        setError("ارتباط با سرور برقرار نشد!");
+      }
+    }
+
+    fetchPrivacyData();
+  }, []);
+
+  async function handleExportData() {
+    try {
+      setLoading(true);
+      setError("");
+
+      const response = await fetch(
+        "http://localhost:3001/api/privacy-data/export",
+        {
+          method: "GET",
+          credentials: "include",
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("دریافت اطلاعات ناموفق بود");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "rahano-user-data.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => {
+        window.URL.revokeObjectURL(url);
+      }, 1000);
+    } catch (err) {
+      console.error(err);
+      setError(err.message || "ارتباط با سرور برقرار نشد");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const actions = {
     history: {
       title: "پاک‌سازی تاریخچه یادگیری",
@@ -33,11 +98,21 @@ function PrivacyData({
     },
   };
 
-  const handleConfirm = () => {
-    if (!confirmAction?.handler) return;
+  const handleConfirm = async () => {
+    if (!confirmAction?.handler || loading) return;
 
-    confirmAction.handler();
-    setConfirmAction(null);
+    try {
+      setLoading(true);
+      setError("");
+
+      await confirmAction.handler();
+
+      setConfirmAction(null);
+    } catch (err) {
+      setError(err.message || "عملیات با خطا مواجه شد.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -71,8 +146,8 @@ function PrivacyData({
 
             <button
               className="privacy-button primary"
-              onClick={onRequestData}
-              disabled={!onRequestData}
+              onClick={handleExportData}
+              disabled={loading}
               type="button"
             >
               <FileDown size={17} />
@@ -98,8 +173,11 @@ function PrivacyData({
 
             <button
               className="privacy-button danger"
-              onClick={() => setConfirmAction(actions.history)}
-              disabled={!onClearLearningHistory}
+              onClick={() => {
+                setError("");
+                setConfirmAction(actions.history);
+              }}
+              disabled={!onClearLearningHistory || loading}
               type="button"
             >
               <Trash2 size={17} />
@@ -125,8 +203,11 @@ function PrivacyData({
 
             <button
               className="privacy-button danger"
-              onClick={() => setConfirmAction(actions.delete)}
-              disabled={!onDeleteAccount}
+              onClick={() => {
+                setError("");
+                setConfirmAction(actions.delete);
+              }}
+              disabled={!onDeleteAccount || loading}
               type="button"
             >
               <Trash2 size={17} />
@@ -139,7 +220,7 @@ function PrivacyData({
       {confirmAction && (
         <div
           className="privacy-modal-overlay"
-          onClick={() => setConfirmAction(null)}
+          onClick={() => !loading && setConfirmAction(null)}
         >
           <div
             className="privacy-modal"
@@ -153,6 +234,7 @@ function PrivacyData({
               onClick={() => setConfirmAction(null)}
               type="button"
               aria-label="بستن"
+              disabled={loading}
             >
               <X size={19} />
             </button>
@@ -165,11 +247,14 @@ function PrivacyData({
 
             <p>{confirmAction.description}</p>
 
+            {error && <p role="alert">{error}</p>}
+
             <div className="privacy-modal-actions">
               <button
                 className="privacy-modal-cancel"
                 onClick={() => setConfirmAction(null)}
                 type="button"
+                disabled={loading}
               >
                 انصراف
               </button>
@@ -178,8 +263,9 @@ function PrivacyData({
                 className="privacy-modal-confirm"
                 onClick={handleConfirm}
                 type="button"
+                disabled={loading}
               >
-                {confirmAction.button}
+                {loading ? "در حال انجام..." : confirmAction.button}
               </button>
             </div>
           </div>
@@ -188,5 +274,3 @@ function PrivacyData({
     </div>
   );
 }
-
-export default PrivacyData;

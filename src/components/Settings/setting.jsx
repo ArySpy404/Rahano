@@ -14,13 +14,33 @@ import PrivacyData from "./privacy-data";
 export default function Settings() {
   const [activeSection, setActiveSection] = useState("account");
 
+  async function handleClearLearningHistory() {
+    const response = await fetch(
+      "http://localhost:3001/api/privacy-data/history",
+      {
+        method: "DELETE",
+        credentials: "include",
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "پاک‌سازی تاریخچه ناموفق بود");
+    }
+
+    return result;
+  }
+
   const sections = {
     account: <Account />,
     security: <PrivacySecurity />,
     notifications: <Notifications />,
     learning: <LearningPreferences />,
     goals: <LearningTarget />,
-    privacy: <PrivacyData />,
+    privacy: (
+      <PrivacyData onClearLearningHistory={handleClearLearningHistory} />
+    ),
   };
 
   return (
