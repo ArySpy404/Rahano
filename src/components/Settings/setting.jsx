@@ -10,9 +10,11 @@ import Notifications from "./Notifications";
 import LearningPreferences from "./Learning-preferences";
 import LearningTarget from "./Learning-Target";
 import PrivacyData from "./privacy-data";
+import { useNavigate } from "react-router-dom";
 
 export default function Settings() {
   const [activeSection, setActiveSection] = useState("account");
+  const navigate = useNavigate();
 
   async function handleClearLearningHistory() {
     const response = await fetch(
@@ -32,6 +34,30 @@ export default function Settings() {
     return result;
   }
 
+  async function handleDeleteAccount() {
+    try {
+      const response = await fetch(
+        "http://localhost:3001/api/privacy-data/account",
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error);
+      }
+
+      setTimeout(() => {
+        navigate("/");
+      }, 1500);
+    } catch (err) {
+      console.error(err);
+      throw err;
+    }
+  }
   const sections = {
     account: <Account />,
     security: <PrivacySecurity />,
@@ -39,7 +65,10 @@ export default function Settings() {
     learning: <LearningPreferences />,
     goals: <LearningTarget />,
     privacy: (
-      <PrivacyData onClearLearningHistory={handleClearLearningHistory} />
+      <PrivacyData
+        onClearLearningHistory={handleClearLearningHistory}
+        onDeleteAccount={handleDeleteAccount}
+      />
     ),
   };
 

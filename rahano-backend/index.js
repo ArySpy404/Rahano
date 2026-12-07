@@ -24,6 +24,7 @@ const User = require("./src/models/User");
 const Notification = require("./src/models/Notification");
 const session = require("express-session");
 const { Session } = require("inspector");
+const { errorMonitor } = require("events");
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
@@ -1374,6 +1375,51 @@ app.delete("/api/privacy-data/history", async (req, res) => {
 
     return res.status(500).json({
       message: "Internal Server Error",
+    });
+  }
+});
+
+app.delete("/api/privacy-data/account", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const userId = req.session.userId;
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    await Roadmap.deleteMany({ user: userId });
+
+    await Notification.deleteMany({ user: userId });
+
+    await Onboarding.deleteMany({ user: userId });
+
+    await User.findByIdAndDelete(userId);
+
+    await new Promise((resolve, reject) => {
+      req.session.destroy((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    return res.status(200).json({
+      message: "Account Deleted Successfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
     });
   }
 });
