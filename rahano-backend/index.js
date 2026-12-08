@@ -13,6 +13,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs/promises");
 const crypto = require("crypto");
+const SupportMessage = require("./models/SupportMessage");
 
 app.use(
   cors({
@@ -1416,6 +1417,63 @@ app.delete("/api/privacy-data/account", async (req, res) => {
 
     return res.status(200).json({
       message: "Account Deleted Successfully",
+    });
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      error: "Internal Server Error",
+    });
+  }
+});
+
+app.post("/api/support", async (req, res) => {
+  try {
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: "Unauthorized",
+      });
+    }
+
+    const user = await User.findById(req.session.userId);
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User Not Found",
+      });
+    }
+
+    const { message } = req.body;
+
+    if (typeof message !== "string") {
+      return res.status(400).json({
+        error: "متن پیام باید از نوع رشته باشد",
+      });
+    }
+
+    const trimmedMessage = message.trim();
+
+    if (!trimmedMessage) {
+      return res.status(400).json({
+        error: "متن پیام نمی‌تواند خالی باشد",
+      });
+    }
+
+    if (trimmedMessage.length > 2000) {
+      return res.status(400).json({
+        error: "حداکثر طول پیام 2000 کاراکتر است",
+      });
+    }
+
+    const supportMessage = await supportMessage.create({
+      user: user._id,
+      message: trimmedMessage,
+      status: "pending",
+    });
+
+    return res.status(201).json({
+      message: "پیام شما با موفقیت ثبت شد",
+      supportMessage,
     });
   } catch (err) {
     console.error(err);

@@ -11,6 +11,7 @@ import LearningPreferences from "./Learning-preferences";
 import LearningTarget from "./Learning-Target";
 import PrivacyData from "./privacy-data";
 import { useNavigate } from "react-router-dom";
+import HelpSupport from "./help-support";
 
 export default function Settings() {
   const [activeSection, setActiveSection] = useState("account");

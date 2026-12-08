@@ -12,6 +12,7 @@ import Profile from "./Profile/profile";
 import MyRoadmap from "./My-Roadmap/My-Roadmap";
 import Settings from "./Settings/setting";
 import ProtectedRoute from "./ProtectedRouter";
+import HelpSupport from "./Settings/help-support";
 
 export default function AnimatedRoutes() {
   const location = useLocation();
@@ -98,6 +99,14 @@ export default function AnimatedRoutes() {
           element={
             <PageTransition>
               <Settings />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/support"
+          element={
+            <PageTransition>
+              <HelpSupport />
             </PageTransition>
           }
         />

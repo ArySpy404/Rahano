@@ -5,11 +5,12 @@ import {
   SlidersHorizontal,
   Target,
   ShieldCheck,
-  CircleHelp,
   Info,
 } from "lucide-react";
 
 import "../../css/Settings/settings-sidebar.css";
+import { useLocation } from "react-router-dom";
+import { useEffect } from "react";
 
 export default function SettingsSideBar({ activeSection, setActiveSection }) {
   const menuItems = [
@@ -19,9 +20,18 @@ export default function SettingsSideBar({ activeSection, setActiveSection }) {
     { title: "ترجیحات یادگیری", id: "learning", icon: SlidersHorizontal },
     { title: "اهداف و برنامه‌ریزی", id: "goals", icon: Target },
     { title: "حریم خصوصی و داده‌ها", id: "privacy", icon: ShieldCheck },
-    { title: "راهنما و پشتیبانی", id: "support", icon: CircleHelp },
     { title: "درباره رهانو", id: "about", icon: Info },
   ];
+
+  const location = useLocation();
+
+  useEffect(() => {
+    const section = location.state?.section;
+
+    if (menuItems.some((item) => item.id === section)) {
+      setActiveSection(section);
+    }
+  }, [location.state, setActiveSection]);
 
   return (
     <aside className="settings-sidebar">

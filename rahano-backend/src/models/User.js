@@ -62,7 +62,7 @@ const UserSchema = new mongoose.Schema(
 
       accent: {
         type: String,
-        enum: ["#5B35F6", "#287AF7", "#1FB995", "#E56E8D", "#F18C25"],
+        enum: ["#5B35F5", "#287AF7", "#1FB995", "#E56E8D", "#F18C25"],
         default: "#5B35F5",
       },
 
