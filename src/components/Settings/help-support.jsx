@@ -81,6 +81,10 @@ const quickGuides = [
 export default function HelpSupport() {
   const [activeQuestion, setActiveQuestion] = useState(null);
   const textareaRef = useRef(null);
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const handleInput = (e) => {
     e.target.style.height = "auto";
@@ -89,6 +93,45 @@ export default function HelpSupport() {
 
   const handleToggle = (id) => {
     setActiveQuestion((prev) => (prev === id ? null : id));
+  };
+
+  const handleMessage = async () => {
+    if (!message.trim() || loading) return;
+
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("http://localhost:3001/api/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          message: message.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "ارسال پیام ناموفق بود");
+      }
+
+      setMessage("");
+      setSuccess(data.message || "پیام شما با موفقیت ثبت شد");
+
+      if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+      }
+    } catch (err) {
+      setError(err.message || "خطا در ارتباط با سرور");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -176,13 +219,23 @@ export default function HelpSupport() {
             ref={textareaRef}
             className="c-s-input"
             placeholder="پیام شما..."
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
             onInput={handleInput}
             rows={4}
           />
 
-          <button type="button" className="c-s-send">
+          {error && <p className="c-s-error">{error}</p>}
+          {success && <p className="c-s-success">{success}</p>}
+
+          <button
+            type="button"
+            className="c-s-send"
+            onClick={handleMessage}
+            disabled={loading || !message.trim()}
+          >
             <Send />
-            <p>ارسال پیام</p>
+            <p>{loading ? "در حال ارسال..." : "ارسال پیام"}</p>
           </button>
         </div>
       </div>

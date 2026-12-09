@@ -13,6 +13,7 @@ import MyRoadmap from "./My-Roadmap/My-Roadmap";
 import Settings from "./Settings/setting";
 import ProtectedRoute from "./ProtectedRouter";
 import HelpSupport from "./Settings/help-support";
+import AdminLayout from "./Admin/AdminLayout";
 
 export default function AnimatedRoutes() {
   const location = useLocation();
@@ -107,6 +108,14 @@ export default function AnimatedRoutes() {
           element={
             <PageTransition>
               <HelpSupport />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/rahano-hq"
+          element={
+            <PageTransition>
+              <AdminLayout />
             </PageTransition>
           }
         />

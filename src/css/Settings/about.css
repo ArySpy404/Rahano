@@ -1,0 +1,253 @@
+.s-about-rahano {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  direction: rtl;
+  padding-bottom: 30px;
+}
+
+.s-a-r-title {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.s-a-r-title h2 {
+  font-size: 21px;
+  font-weight: 800;
+  color: #171b2d;
+  margin: 0;
+}
+
+.s-a-r-title p {
+  font-size: 13px;
+  color: #8b8e9c;
+  margin: 0;
+}
+
+.s-a-r-banner {
+  position: relative;
+  width: 100%;
+  padding: 32px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid #eeedf4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.s-a-r-banner::before {
+  content: "";
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: #f3efff;
+  filter: blur(2px);
+  top: -190px;
+  right: -100px;
+  pointer-events: none;
+}
+
+.s-a-r-banner::after {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: #f7f4ff;
+  bottom: -180px;
+  left: -90px;
+  pointer-events: none;
+}
+
+.name-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.name-logo h2 {
+  font-size: 26px;
+  font-weight: 900;
+  color: #171b2d;
+  margin: 0;
+}
+
+.s-a-r-banner > p:nth-of-type(1) {
+  font-size: 14px;
+  font-weight: 700;
+  color: #5b35f5;
+  margin: 15px 0 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.s-a-r-banner > p:nth-of-type(2) {
+  max-width: 470px;
+  font-size: 13px;
+  line-height: 2.2;
+  color: #777b8c;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.current-version {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 15px;
+  margin-top: 20px;
+  background: #f6f4ff;
+  border: 1px solid #ebe6ff;
+  border-radius: 10px;
+  color: #5b35f5;
+  position: relative;
+  z-index: 1;
+}
+
+.current-version svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+.current-version p {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.s-a-r-sections {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+  position: relative;
+  z-index: 1;
+  text-align: right;
+}
+
+.s-a-r-section {
+  min-width: 0;
+  min-height: 135px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px;
+  background: #fafaff;
+  border: 1px solid #efedf7;
+  border-radius: 15px;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.s-a-r-section:hover {
+  background: #f7f5ff;
+  border-color: #ded6ff;
+  transform: translateY(-3px);
+}
+
+.s-a-r-s-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.s-a-r-s-content h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #24283b;
+  margin: 0;
+}
+
+.s-a-r-s-content p {
+  font-size: 12px;
+  line-height: 2.1;
+  color: #858899;
+  margin: 0;
+}
+
+.s-a-r-s-c-icon {
+  width: 39px;
+  height: 39px;
+  min-width: 39px;
+  border-radius: 12px;
+  background: #eeeaff;
+  color: #5b35f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s-a-r-s-c-icon svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.8;
+}
+
+.s-a-r-s-c-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #5b35f5;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.s-a-r-s-c-link svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 1.8;
+}
+
+.s-a-r-s-c-link:hover {
+  color: #3820b5;
+}
+
+@media (max-width: 650px) {
+  .s-a-r-banner {
+    padding: 24px 18px;
+  }
+
+  .s-a-r-sections {
+    grid-template-columns: 1fr;
+    gap: 11px;
+    margin-top: 25px;
+  }
+
+  .s-a-r-section {
+    min-height: 110px;
+    padding: 17px;
+  }
+}
+
+@media (max-width: 400px) {
+  .s-a-r-banner {
+    padding: 22px 13px;
+  }
+
+  .s-a-r-title h2 {
+    font-size: 19px;
+  }
+
+  .s-a-r-section {
+    padding: 14px;
+  }
+}

@@ -13,7 +13,7 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs/promises");
 const crypto = require("crypto");
-const SupportMessage = require("./models/SupportMessage");
+const SupportMessage = require("./src/models/SupportMessage");
 
 app.use(
   cors({
@@ -1465,7 +1465,7 @@ app.post("/api/support", async (req, res) => {
       });
     }
 
-    const supportMessage = await supportMessage.create({
+    const supportMessage = await SupportMessage.create({
       user: user._id,
       message: trimmedMessage,
       status: "pending",
